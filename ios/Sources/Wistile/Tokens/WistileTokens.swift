@@ -142,6 +142,56 @@ public struct WistileTextStyle: Sendable, Equatable {
     public var font: Font {
         Font.system(size: CGFloat(size), weight: swiftUIFontWeight)
     }
+
+    /// Copy of this style at a SwiftUI font weight (size, tracking, and
+    /// tabular-number behavior preserved), for emphasized variants.
+    public func withWeight(_ weight: Font.Weight) -> WistileTextStyle {
+        let numericWeight: Int
+        if weight == .regular {
+            numericWeight = 400
+        } else if weight == .medium {
+            numericWeight = 500
+        } else if weight == .semibold {
+            numericWeight = 600
+        } else if weight == .bold {
+            numericWeight = 700
+        } else {
+            numericWeight = self.weight
+        }
+        return WistileTextStyle(
+            size: size,
+            weight: numericWeight,
+            lineHeight: lineHeight,
+            tracking: tracking,
+            dynamicTypeName: dynamicTypeName,
+            usesTabularNumbers: usesTabularNumbers
+        )
+    }
+}
+
+/// Conditional `.monospacedDigit()` used by `View.wistileTextStyle(_:)`.
+private struct WistileTabularNumbersModifier: ViewModifier {
+    let enabled: Bool
+
+    func body(content: Content) -> some View {
+        if enabled {
+            AnyView(content.monospacedDigit())
+        } else {
+            AnyView(content)
+        }
+    }
+}
+
+extension View {
+    /// Applies a `WistileTextStyle` token to a view (typically `Text`):
+    /// font, `tracking`, and tabular numbers where the token declares
+    /// them. Use this instead of `.font(token.font)` alone so the
+    /// token's `tracking` is actually rendered.
+    public func wistileTextStyle(_ style: WistileTextStyle) -> some View {
+        self.font(style.font)
+            .tracking(CGFloat(style.tracking))
+            .modifier(WistileTabularNumbersModifier(enabled: style.usesTabularNumbers))
+    }
 }
 
 /// Strict Swift implementation of `tokens/wistile.tokens.json` (v0.1.0).

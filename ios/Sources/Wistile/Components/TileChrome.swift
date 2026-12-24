@@ -3,18 +3,43 @@ import SwiftUI
 // MARK: - Shared tile scaffold
 
 /// Three-zone tile skeleton (header / body / pinned footer) shared by all
-/// four Wistile components. Inner padding follows `size`.
+/// four Wistile components. Inner padding follows `size` by default.
+///
+/// Padding is configurable to avoid double padding with WidgetKit's own
+/// default content margins: when the widget root applies
+/// `.contentMarginsDisabled()` (recommended — see README), the size
+/// padding below is the only inset. Set `usesDefaultPadding = false` to
+/// drop it entirely (the host then owns all insets), or pass
+/// `customPadding` to replace it with explicit `EdgeInsets`. A non-nil
+/// `customPadding` takes precedence over `usesDefaultPadding`.
 struct WistileTileContainer<Content: View>: View {
     let size: WistileWidgetSize
+    var usesDefaultPadding: Bool = true
+    var customPadding: EdgeInsets? = nil
     @ViewBuilder let content: () -> Content
 
     var body: some View {
+        paddedContent
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    @ViewBuilder
+    private var paddedContent: some View {
+        if let customPadding {
+            stacked.padding(customPadding)
+        } else if usesDefaultPadding {
+            stacked
+                .padding(.horizontal, CGFloat(size.horizontalPadding))
+                .padding(.vertical, CGFloat(size.verticalPadding))
+        } else {
+            stacked
+        }
+    }
+
+    private var stacked: some View {
         VStack(alignment: .leading, spacing: CGFloat(WistileTokens.Spacing.md)) {
             content()
         }
-        .padding(.horizontal, CGFloat(size.horizontalPadding))
-        .padding(.vertical, CGFloat(size.verticalPadding))
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
 
@@ -32,7 +57,7 @@ struct TileStateContainer<Content: View>: View {
         switch state {
         case .empty:
             Text(emptyMessage)
-                .font(WistileTokens.Typography.body.font)
+                .wistileTextStyle(WistileTokens.Typography.body)
                 .foregroundStyle(palette.tertiaryTextColor)
                 .lineLimit(size.isAccessory ? 2 : 2)
                 .truncationMode(.tail)
@@ -40,14 +65,14 @@ struct TileStateContainer<Content: View>: View {
         case .error(let message, let recoveryHint):
             VStack(alignment: .leading, spacing: CGFloat(WistileTokens.Spacing.xxs)) {
                 Text(message)
-                    .font(WistileTokens.Typography.headline.font)
+                    .wistileTextStyle(WistileTokens.Typography.headline)
                     .foregroundStyle(palette.primaryTextColor)
                     .lineLimit(size == .small ? 2 : 1)
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let recoveryHint {
                     Text(recoveryHint)
-                        .font(WistileTokens.Typography.footnote.font)
+                        .wistileTextStyle(WistileTokens.Typography.footnote)
                         .foregroundStyle(palette.tertiaryTextColor)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -83,9 +108,8 @@ struct TileHeader: View {
                     .wistileAccentable(palette.mode.usesWidgetAccentable)
             }
             Text(eyebrow)
-                .font(WistileTokens.Typography.eyebrow.font)
+                .wistileTextStyle(WistileTokens.Typography.eyebrow)
                 .foregroundStyle(metaEmphasized ? palette.primaryTextColor : palette.tertiaryTextColor)
-                .tracking(WistileTokens.Typography.eyebrow.tracking)
                 .lineLimit(1)
                 .truncationMode(.tail)
             Spacer(minLength: CGFloat(WistileTokens.Spacing.md))
@@ -94,7 +118,7 @@ struct TileHeader: View {
                     WistileChip(text: meta, palette: palette)
                 } else {
                     Text(meta)
-                        .font(metaEmphasized ? WistileTokens.Typography.body.font.weight(.semibold) : WistileTokens.Typography.footnote.font)
+                        .wistileTextStyle(metaEmphasized ? WistileTokens.Typography.body.withWeight(.semibold) : WistileTokens.Typography.footnote)
                         .foregroundStyle(metaEmphasized ? palette.primaryTextColor : palette.tertiaryTextColor)
                         .monospacedDigit()
                         .lineLimit(1)
@@ -112,7 +136,7 @@ struct WistileChip: View {
 
     var body: some View {
         Text(text)
-            .font(WistileTokens.Typography.chip.font)
+            .wistileTextStyle(WistileTokens.Typography.chip)
             .foregroundStyle(palette.secondaryTextColor)
             .monospacedDigit()
             .lineLimit(1)
@@ -132,7 +156,7 @@ struct TileFooterLabel: View {
 
     var body: some View {
         Text(text)
-            .font(WistileTokens.Typography.footnote.font)
+            .wistileTextStyle(WistileTokens.Typography.footnote)
             .foregroundStyle(palette.mutedTextColor)
             .monospacedDigit()
             .lineLimit(1)
@@ -150,7 +174,7 @@ struct TilePreviewCard: View {
 
     var body: some View {
         Text(text)
-            .font(WistileTokens.Typography.body.font)
+            .wistileTextStyle(WistileTokens.Typography.body)
             .foregroundStyle(palette.secondaryTextColor)
             .lineLimit(lineLimit)
             .truncationMode(.tail)
@@ -199,7 +223,7 @@ struct TileIndexBadge: View {
 
     var body: some View {
         Text("\(index + 1)")
-            .font(WistileTokens.Typography.chip.font)
+            .wistileTextStyle(WistileTokens.Typography.chip)
             .foregroundStyle(palette.secondaryTextColor)
             .monospacedDigit()
             .lineLimit(1)
@@ -290,16 +314,12 @@ struct TileActionPill: View {
             .padding(.horizontal, CGFloat(WistileTokens.Spacing.md))
             .frame(maxWidth: fullWidth ? .infinity : nil)
             .frame(height: CGFloat(WistileTokens.Component.buttonHeight))
+            // In Clear mode `background` is the palette's translucent
+            // glass fill; `wistileClearGlass` adds its hairline stroke.
             .background(background)
             .clipShape(RoundedRectangle(cornerRadius: CGFloat(WistileTokens.Radius.button), style: .continuous))
-            .overlay {
-                if role == .primary && palette.mode == .clear {
-                    RoundedRectangle(cornerRadius: CGFloat(WistileTokens.Radius.button), style: .continuous)
-                        .strokeBorder(palette.hairlineColor, lineWidth: 1)
-                }
-            }
             .wistileAccentable(role == .primary && palette.mode.usesWidgetAccentable)
-            .wistileClearGlass(if: role == .primary && palette.mode == .clear)
+            .wistileClearGlass(if: role == .primary && palette.mode == .clear, palette: palette)
     }
 }
 

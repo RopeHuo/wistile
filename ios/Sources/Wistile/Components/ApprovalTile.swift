@@ -8,11 +8,21 @@ public struct ApprovalTile: View {
     public let model: ApprovalTileModel
     public let size: WistileWidgetSize
     public let renderingMode: WistileRenderingMode
+    /// Whether the tile applies its size-token padding (default). Set
+    /// `false` when the host owns all insets; pair with no
+    /// `.contentMarginsDisabled()` if WidgetKit system margins should
+    /// provide the inset instead. See `WistileTileContainer`.
+    public let usesDefaultPadding: Bool
+    /// Explicit replacement padding; takes precedence over
+    /// `usesDefaultPadding` when non-nil.
+    public let customPadding: EdgeInsets?
 
-    public init(model: ApprovalTileModel, size: WistileWidgetSize = .medium, renderingMode: WistileRenderingMode = .fullColor) {
+    public init(model: ApprovalTileModel, size: WistileWidgetSize = .medium, renderingMode: WistileRenderingMode = .fullColor, usesDefaultPadding: Bool = true, customPadding: EdgeInsets? = nil) {
         self.model = model
         self.size = size
         self.renderingMode = renderingMode
+        self.usesDefaultPadding = usesDefaultPadding
+        self.customPadding = customPadding
     }
 
     private var palette: WistilePalette { WistilePalette(mode: renderingMode) }
@@ -22,7 +32,7 @@ public struct ApprovalTile: View {
     }
 
     public var body: some View {
-        WistileTileContainer(size: size) {
+        WistileTileContainer(size: size, usesDefaultPadding: usesDefaultPadding, customPadding: customPadding) {
             TileHeader(
                 eyebrow: model.eyebrow,
                 statusKind: model.effectiveStatusKind,
@@ -77,14 +87,14 @@ public struct ApprovalTile: View {
         case .small:
             VStack(alignment: .leading, spacing: CGFloat(WistileTokens.Spacing.xxs)) {
                 Text(model.title)
-                    .font(WistileTokens.Typography.headline.font)
+                    .wistileTextStyle(WistileTokens.Typography.headline)
                     .foregroundStyle(palette.primaryTextColor)
                     .lineLimit(2)
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let subtitle = model.subtitle {
                     Text(subtitle)
-                        .font(WistileTokens.Typography.footnote.font)
+                        .wistileTextStyle(WistileTokens.Typography.footnote)
                         .foregroundStyle(palette.tertiaryTextColor)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -94,14 +104,14 @@ public struct ApprovalTile: View {
         case .medium:
             VStack(alignment: .leading, spacing: CGFloat(WistileTokens.Spacing.xs)) {
                 Text(model.title)
-                    .font(WistileTokens.Typography.headline.font)
+                    .wistileTextStyle(WistileTokens.Typography.headline)
                     .foregroundStyle(palette.primaryTextColor)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let impact = model.resolvedImpactLabel {
                     Text(impact)
-                        .font(WistileTokens.Typography.body.font)
+                        .wistileTextStyle(WistileTokens.Typography.body)
                         .foregroundStyle(palette.secondaryTextColor)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -111,7 +121,7 @@ public struct ApprovalTile: View {
         case .large:
             VStack(alignment: .leading, spacing: CGFloat(WistileTokens.Spacing.md)) {
                 Text(model.title)
-                    .font(WistileTokens.Typography.title.font)
+                    .wistileTextStyle(WistileTokens.Typography.title)
                     .foregroundStyle(palette.primaryTextColor)
                     .lineLimit(2)
                     .truncationMode(.tail)
@@ -121,7 +131,7 @@ public struct ApprovalTile: View {
                 }
                 if let subtitle = model.subtitle {
                     Text(subtitle)
-                        .font(WistileTokens.Typography.footnote.font)
+                        .wistileTextStyle(WistileTokens.Typography.footnote)
                         .foregroundStyle(palette.tertiaryTextColor)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -130,14 +140,14 @@ public struct ApprovalTile: View {
             }
         case .accessoryRectangular:
             Text(model.title)
-                .font(WistileTokens.Typography.headline.font)
+                .wistileTextStyle(WistileTokens.Typography.headline)
                 .foregroundStyle(palette.primaryTextColor)
                 .lineLimit(2)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
         case .accessoryCircular:
             Text(model.title)
-                .font(WistileTokens.Typography.headline.font)
+                .wistileTextStyle(WistileTokens.Typography.headline)
                 .foregroundStyle(palette.primaryTextColor)
                 .lineLimit(1)
                 .truncationMode(.tail)

@@ -7,11 +7,21 @@ public struct ResultTile: View {
     public let model: ResultTileModel
     public let size: WistileWidgetSize
     public let renderingMode: WistileRenderingMode
+    /// Whether the tile applies its size-token padding (default). Set
+    /// `false` when the host owns all insets; pair with no
+    /// `.contentMarginsDisabled()` if WidgetKit system margins should
+    /// provide the inset instead. See `WistileTileContainer`.
+    public let usesDefaultPadding: Bool
+    /// Explicit replacement padding; takes precedence over
+    /// `usesDefaultPadding` when non-nil.
+    public let customPadding: EdgeInsets?
 
-    public init(model: ResultTileModel, size: WistileWidgetSize = .medium, renderingMode: WistileRenderingMode = .fullColor) {
+    public init(model: ResultTileModel, size: WistileWidgetSize = .medium, renderingMode: WistileRenderingMode = .fullColor, usesDefaultPadding: Bool = true, customPadding: EdgeInsets? = nil) {
         self.model = model
         self.size = size
         self.renderingMode = renderingMode
+        self.usesDefaultPadding = usesDefaultPadding
+        self.customPadding = customPadding
     }
 
     private var palette: WistilePalette { WistilePalette(mode: renderingMode) }
@@ -21,7 +31,7 @@ public struct ResultTile: View {
     }
 
     public var body: some View {
-        WistileTileContainer(size: size) {
+        WistileTileContainer(size: size, usesDefaultPadding: usesDefaultPadding, customPadding: customPadding) {
             TileHeader(
                 eyebrow: model.eyebrow,
                 statusKind: model.effectiveStatusKind,
@@ -72,7 +82,7 @@ public struct ResultTile: View {
 
     private func inlineTimestamp(_ label: String) -> some View {
         Text(label)
-            .font(WistileTokens.Typography.footnote.font)
+            .wistileTextStyle(WistileTokens.Typography.footnote)
             .foregroundStyle(palette.mutedTextColor)
             .monospacedDigit()
             .lineLimit(1)
@@ -85,14 +95,14 @@ public struct ResultTile: View {
         case .small:
             VStack(alignment: .leading, spacing: CGFloat(WistileTokens.Spacing.xs)) {
                 Text(model.title)
-                    .font(WistileTokens.Typography.headline.font)
+                    .wistileTextStyle(WistileTokens.Typography.headline)
                     .foregroundStyle(palette.primaryTextColor)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let preview = model.preview {
                     Text(preview)
-                        .font(WistileTokens.Typography.body.font)
+                        .wistileTextStyle(WistileTokens.Typography.body)
                         .foregroundStyle(palette.secondaryTextColor)
                         .lineLimit(2)
                         .truncationMode(.tail)
@@ -104,7 +114,7 @@ public struct ResultTile: View {
                 TilePreviewCard(text: preview, palette: palette, lineLimit: 2)
             } else {
                 Text(model.title)
-                    .font(WistileTokens.Typography.headline.font)
+                    .wistileTextStyle(WistileTokens.Typography.headline)
                     .foregroundStyle(palette.primaryTextColor)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -113,7 +123,7 @@ public struct ResultTile: View {
         case .large:
             VStack(alignment: .leading, spacing: CGFloat(WistileTokens.Spacing.md)) {
                 Text(model.title)
-                    .font(WistileTokens.Typography.title.font)
+                    .wistileTextStyle(WistileTokens.Typography.title)
                     .foregroundStyle(palette.primaryTextColor)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -125,14 +135,14 @@ public struct ResultTile: View {
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: CGFloat(WistileTokens.Spacing.xxs)) {
                 Text(model.title)
-                    .font(WistileTokens.Typography.headline.font)
+                    .wistileTextStyle(WistileTokens.Typography.headline)
                     .foregroundStyle(palette.primaryTextColor)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let preview = model.preview {
                     Text(preview)
-                        .font(WistileTokens.Typography.body.font)
+                        .wistileTextStyle(WistileTokens.Typography.body)
                         .foregroundStyle(palette.secondaryTextColor)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -141,7 +151,7 @@ public struct ResultTile: View {
             }
         case .accessoryCircular:
             Text(model.title)
-                .font(WistileTokens.Typography.headline.font)
+                .wistileTextStyle(WistileTokens.Typography.headline)
                 .foregroundStyle(palette.primaryTextColor)
                 .lineLimit(1)
                 .truncationMode(.tail)

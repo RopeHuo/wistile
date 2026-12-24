@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 
 #if canImport(XCTest)
 import XCTest
@@ -166,6 +167,14 @@ public enum WistileTestCore {
         c.expectEqual(WistileTokens.Typography.chip.weight, 550, "chip weight")
         c.expectEqual(WistileTokens.Typography.chip.swiftUIFontWeight, .medium, "chip font weight")
         c.expectEqual(WistileTokens.Typography.headline.swiftUIFontWeight, .semibold, "headline font weight")
+
+        // `withWeight` (used for emphasized variants through
+        // `wistileTextStyle`) preserves size/tracking/tabular behavior.
+        let emphasizedTitle = WistileTokens.Typography.title.withWeight(.bold)
+        c.expectEqual(emphasizedTitle.weight, 700, "title.withWeight(.bold) weight")
+        c.expectClose(emphasizedTitle.size, WistileTokens.Typography.title.size, "title.withWeight size preserved")
+        c.expectClose(emphasizedTitle.tracking, WistileTokens.Typography.title.tracking, "title.withWeight tracking preserved")
+        c.expectEqual(WistileTokens.Typography.body.withWeight(.semibold).weight, 600, "body.withWeight(.semibold) weight")
     }
 
     private static func spacingRadiusComponentParity(_ c: WistileFailureCollector) throws {
@@ -290,6 +299,21 @@ public enum WistileTestCore {
         c.check(WistilePalette(mode: .fullColor).isFullColor, "fullColor palette")
         c.check(!WistilePalette(mode: .clear).isFullColor, "clear palette is not fullColor")
         c.expectEqual(WistilePalette(mode: .accented).mode, .accented, "accented palette mode")
+
+        // Primary text: the `text.primary` token only in Full Color.
+        // Accented / Clear / Vibrant must be the system-adaptive
+        // `Color.primary` so WidgetKit adapts contrast on dark
+        // wallpapers and the Lock Screen. (`Color.primary == Color.primary`
+        // holds, while the token's dynamic color is a distinct instance,
+        // so equality against `Color.primary` discriminates the modes.)
+        let fullColor = WistilePalette(mode: .fullColor)
+        c.check(!fullColor.usesSystemPrimaryTextColor, "fullColor primary text is token, not system")
+        c.check(fullColor.primaryTextColor != Color.primary, "fullColor primary text != Color.primary")
+        for mode in [WistileRenderingMode.accented, .clear, .vibrant] {
+            let palette = WistilePalette(mode: mode)
+            c.check(palette.usesSystemPrimaryTextColor, "\(mode.rawValue) primary text is system")
+            c.expectEqual(palette.primaryTextColor, Color.primary, "\(mode.rawValue) primary text == Color.primary")
+        }
     }
 
     private static func summaryModel(_ c: WistileFailureCollector) {
@@ -442,6 +466,17 @@ public enum WistileTestCore {
         let result = ResultTile(model: ResultTileModel(title: "R"), size: .medium)
         c.expectEqual(result.size, .medium, "result tile size")
         c.expectEqual(result.renderingMode, .fullColor, "result tile default mode")
+
+        // Padding configuration defaults to the size-token padding and
+        // can be disabled or replaced (WidgetKit double-padding opt-out).
+        c.check(summary.usesDefaultPadding, "summary tile default padding on")
+        c.expectEqual(summary.customPadding, nil, "summary tile custom padding nil by default")
+        let unpadded = SummaryTile(model: SummaryTileModel(title: "S"), size: .small, usesDefaultPadding: false)
+        c.check(!unpadded.usesDefaultPadding, "summary tile padding can be disabled")
+        let customInsets = EdgeInsets(top: 4, leading: 8, bottom: 4, trailing: 8)
+        let customPadded = TaskProgressTile(model: TaskProgressTileModel(title: "T", progress: 0.5), size: .large, customPadding: customInsets)
+        c.expectEqual(customPadded.customPadding, customInsets, "task tile custom padding stored")
+        c.check(customPadded.usesDefaultPadding, "task tile custom padding keeps default flag")
     }
 }
 

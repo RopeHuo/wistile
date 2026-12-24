@@ -39,7 +39,13 @@ Most apps still ship generic calendar and weather-style widgets—or skip widget
 | **Pending Approval** | Human-in-the-loop decisions, tool confirmations | S / M / L |
 | **Generated Result** | Drafts, charts, code snippets, quick takeaways | S / M / L |
 
-> *Visual gallery (`assets/layouts-grid.png` and `assets/rendering-modes.png`) will be embedded here once v0.1 visuals are finalized.*
+<p align="center">
+  <img src="https://raw.githubusercontent.com/RopeHuo/wistile/main/assets/hero-gallery.png" alt="Wistile layout gallery — Summary, Task Progress, Approval, and Result tiles" width="820" />
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/RopeHuo/wistile/main/assets/rendering-modes.png" alt="Wistile rendering modes — Full Color, Tinted, Clear, and Lock Screen" width="820" />
+</p>
 
 ---
 
@@ -77,9 +83,14 @@ struct AgentTaskWidgetView: View {
             renderingMode: .fullColor
         )
         .wistileContainerBackground(.fullColor)
+        // Widget root: opt out of WidgetKit's default content margins
+        // so the tile's own token padding is the only inset (see below).
+        .contentMarginsDisabled()
     }
 }
 ```
+
+**About `.contentMarginsDisabled()` (avoid double padding):** WidgetKit applies its own default content margins around a widget's root view. Wistile tiles already inset their content with size-token padding (14pt Small, 16–18pt Medium/Large), so with system margins left on, the two insets stack and the tile looks over-padded. Apply `.contentMarginsDisabled()` at the widget root — as above — so the tile padding is authoritative. If you would rather let the system margins (or your own container) own the inset, pass `usesDefaultPadding: false` to the tile instead and leave `.contentMarginsDisabled()` off; a `customPadding: EdgeInsets(...)` argument replaces the default padding entirely.
 
 The other three tiles follow the same `Tile(model:size:renderingMode:)` shape — pass `.small` / `.medium` / `.large` / `.accessoryRectangular` / `.accessoryCircular` and `.fullColor` / `.accented` / `.clear` / `.vibrant`:
 

@@ -18,6 +18,30 @@ Drop this file into your AI coding assistant context (Cursor, OpenCode, Claude C
    - Use `#available(iOS 26.0, *)` for Liquid Glass / Clear mode progressive enhancements.
 6. **Use tabular numbers** (`.monospacedDigit()`) for percentages, step counts (`3/5`), timers, and metrics so updates never jitter horizontally.
 7. **Always provide `placeholder` and `empty` previews** alongside populated `systemSmall`, `systemMedium`, and `systemLarge` previews.
+8. **Apply `.contentMarginsDisabled()` at the widget root** (see the integration snippet below) so WidgetKit's default content margins don't stack on top of the tile's token padding ("double padding"). Only skip it when you pass `usesDefaultPadding: false` (or `customPadding: EdgeInsets(...)`) to the tile and let the system/host margins own the inset.
+
+## WidgetKit Integration
+
+```swift
+import SwiftUI
+import WidgetKit
+import Wistile
+
+struct AgentTaskWidgetView: View {
+    let entry: TaskEntry
+
+    var body: some View {
+        TaskProgressTile(model: model, size: .medium, renderingMode: .fullColor)
+            .wistileContainerBackground(.fullColor) // iOS 17+ `.containerBackground`
+            // Opt out of WidgetKit's default content margins: Wistile
+            // tiles already apply size-token padding (14pt Small,
+            // 16–18pt Medium/Large), so system margins would double it.
+            .contentMarginsDisabled()
+    }
+}
+```
+
+Use `usesDefaultPadding: false` / `customPadding: EdgeInsets(...)` on the tile only when the surrounding container should own the insets instead; don't combine that with `.contentMarginsDisabled()` on the same root unless the container supplies its own padding.
 
 ## Anti-Patterns to Reject
 
@@ -26,3 +50,4 @@ Drop this file into your AI coding assistant context (Cursor, OpenCode, Claude C
 - Using opaque light/dark backgrounds on inner cards when `widgetRenderingMode != .fullColor`.
 - Cramming 5+ bullets into `systemMedium` or any bullet list into `systemSmall`.
 - Adding decorative gradients, neon glows, or drop shadows inside widget content.
+- Stacking WidgetKit's default content margins on top of tile padding (double padding) — always `.contentMarginsDisabled()` at the widget root unless tile padding is disabled/customized.

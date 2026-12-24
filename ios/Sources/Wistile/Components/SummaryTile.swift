@@ -6,11 +6,21 @@ public struct SummaryTile: View {
     public let model: SummaryTileModel
     public let size: WistileWidgetSize
     public let renderingMode: WistileRenderingMode
+    /// Whether the tile applies its size-token padding (default). Set
+    /// `false` when the host owns all insets; pair with no
+    /// `.contentMarginsDisabled()` if WidgetKit system margins should
+    /// provide the inset instead. See `WistileTileContainer`.
+    public let usesDefaultPadding: Bool
+    /// Explicit replacement padding; takes precedence over
+    /// `usesDefaultPadding` when non-nil.
+    public let customPadding: EdgeInsets?
 
-    public init(model: SummaryTileModel, size: WistileWidgetSize = .medium, renderingMode: WistileRenderingMode = .fullColor) {
+    public init(model: SummaryTileModel, size: WistileWidgetSize = .medium, renderingMode: WistileRenderingMode = .fullColor, usesDefaultPadding: Bool = true, customPadding: EdgeInsets? = nil) {
         self.model = model
         self.size = size
         self.renderingMode = renderingMode
+        self.usesDefaultPadding = usesDefaultPadding
+        self.customPadding = customPadding
     }
 
     private var palette: WistilePalette { WistilePalette(mode: renderingMode) }
@@ -23,7 +33,7 @@ public struct SummaryTile: View {
     }
 
     public var body: some View {
-        WistileTileContainer(size: size) {
+        WistileTileContainer(size: size, usesDefaultPadding: usesDefaultPadding, customPadding: customPadding) {
             TileHeader(
                 eyebrow: model.eyebrow,
                 statusKind: model.effectiveStatusKind,
@@ -53,14 +63,14 @@ public struct SummaryTile: View {
         case .small:
             VStack(alignment: .leading, spacing: CGFloat(WistileTokens.Spacing.sm)) {
                 Text(model.title)
-                    .font(WistileTokens.Typography.headline.font)
+                    .wistileTextStyle(WistileTokens.Typography.headline)
                     .foregroundStyle(palette.primaryTextColor)
                     .lineLimit(2)
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let takeaway = model.smallBodyText {
                     Text(takeaway)
-                        .font(WistileTokens.Typography.body.font)
+                        .wistileTextStyle(WistileTokens.Typography.body)
                         .foregroundStyle(palette.secondaryTextColor)
                         .lineLimit(2)
                         .truncationMode(.tail)
@@ -70,7 +80,7 @@ public struct SummaryTile: View {
         case .medium:
             VStack(alignment: .leading, spacing: CGFloat(WistileTokens.Spacing.xs)) {
                 Text(model.title)
-                    .font(WistileTokens.Typography.headline.font)
+                    .wistileTextStyle(WistileTokens.Typography.headline)
                     .foregroundStyle(palette.primaryTextColor)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -82,7 +92,7 @@ public struct SummaryTile: View {
         case .large:
             VStack(alignment: .leading, spacing: CGFloat(WistileTokens.Spacing.xs)) {
                 Text(model.title)
-                    .font(WistileTokens.Typography.title.font)
+                    .wistileTextStyle(WistileTokens.Typography.title)
                     .foregroundStyle(palette.primaryTextColor)
                     .lineLimit(2)
                     .truncationMode(.tail)
@@ -98,14 +108,14 @@ public struct SummaryTile: View {
             }
         case .accessoryRectangular:
             Text(model.title)
-                .font(WistileTokens.Typography.headline.font)
+                .wistileTextStyle(WistileTokens.Typography.headline)
                 .foregroundStyle(palette.primaryTextColor)
                 .lineLimit(2)
                 .truncationMode(.tail)
                 .frame(maxWidth: .infinity, alignment: .leading)
         case .accessoryCircular:
             Text(model.title)
-                .font(WistileTokens.Typography.headline.font)
+                .wistileTextStyle(WistileTokens.Typography.headline)
                 .foregroundStyle(palette.primaryTextColor)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -117,7 +127,7 @@ public struct SummaryTile: View {
         HStack(alignment: .top, spacing: CGFloat(WistileTokens.Spacing.sm)) {
             TileIndexBadge(index: index, palette: palette)
             Text(text)
-                .font(WistileTokens.Typography.body.font)
+                .wistileTextStyle(WistileTokens.Typography.body)
                 .foregroundStyle(palette.secondaryTextColor)
                 .lineLimit(lineLimit)
                 .truncationMode(.tail)

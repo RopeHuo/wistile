@@ -5,11 +5,21 @@ public struct TaskProgressTile: View {
     public let model: TaskProgressTileModel
     public let size: WistileWidgetSize
     public let renderingMode: WistileRenderingMode
+    /// Whether the tile applies its size-token padding (default). Set
+    /// `false` when the host owns all insets; pair with no
+    /// `.contentMarginsDisabled()` if WidgetKit system margins should
+    /// provide the inset instead. See `WistileTileContainer`.
+    public let usesDefaultPadding: Bool
+    /// Explicit replacement padding; takes precedence over
+    /// `usesDefaultPadding` when non-nil.
+    public let customPadding: EdgeInsets?
 
-    public init(model: TaskProgressTileModel, size: WistileWidgetSize = .medium, renderingMode: WistileRenderingMode = .fullColor) {
+    public init(model: TaskProgressTileModel, size: WistileWidgetSize = .medium, renderingMode: WistileRenderingMode = .fullColor, usesDefaultPadding: Bool = true, customPadding: EdgeInsets? = nil) {
         self.model = model
         self.size = size
         self.renderingMode = renderingMode
+        self.usesDefaultPadding = usesDefaultPadding
+        self.customPadding = customPadding
     }
 
     private var palette: WistilePalette { WistilePalette(mode: renderingMode) }
@@ -19,7 +29,7 @@ public struct TaskProgressTile: View {
     }
 
     public var body: some View {
-        WistileTileContainer(size: size) {
+        WistileTileContainer(size: size, usesDefaultPadding: usesDefaultPadding, customPadding: customPadding) {
             if showsCircularGauge {
                 circularGauge
             } else {
@@ -72,13 +82,13 @@ public struct TaskProgressTile: View {
         case .small:
             VStack(alignment: .leading, spacing: CGFloat(WistileTokens.Spacing.sm)) {
                 Text(model.currentStep?.title ?? model.title)
-                    .font(WistileTokens.Typography.headline.font)
+                    .wistileTextStyle(WistileTokens.Typography.headline)
                     .foregroundStyle(palette.primaryTextColor)
                     .lineLimit(2)
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(model.percentLabel)
-                    .font(WistileTokens.Typography.metricSmall.font)
+                    .wistileTextStyle(WistileTokens.Typography.metricSmall)
                     .foregroundStyle(palette.primaryTextColor)
                     .monospacedDigit()
                     .lineLimit(1)
@@ -89,14 +99,14 @@ public struct TaskProgressTile: View {
         case .medium:
             VStack(alignment: .leading, spacing: CGFloat(WistileTokens.Spacing.xs)) {
                 Text(model.title)
-                    .font(WistileTokens.Typography.headline.font)
+                    .wistileTextStyle(WistileTokens.Typography.headline)
                     .foregroundStyle(palette.primaryTextColor)
                     .lineLimit(1)
                     .truncationMode(.tail)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if let subtitle = model.currentStep?.title {
                     Text(subtitle)
-                        .font(WistileTokens.Typography.body.font)
+                        .wistileTextStyle(WistileTokens.Typography.body)
                         .foregroundStyle(palette.secondaryTextColor)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -107,7 +117,7 @@ public struct TaskProgressTile: View {
         case .large:
             VStack(alignment: .leading, spacing: CGFloat(WistileTokens.Spacing.md)) {
                 Text(model.title)
-                    .font(WistileTokens.Typography.title.font)
+                    .wistileTextStyle(WistileTokens.Typography.title)
                     .foregroundStyle(palette.primaryTextColor)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -116,7 +126,7 @@ public struct TaskProgressTile: View {
                 if model.resolvedSteps.isEmpty {
                     if let subtitle = model.currentStep?.title {
                         Text(subtitle)
-                            .font(WistileTokens.Typography.body.font)
+                            .wistileTextStyle(WistileTokens.Typography.body)
                             .foregroundStyle(palette.secondaryTextColor)
                             .lineLimit(1)
                             .truncationMode(.tail)
@@ -133,7 +143,7 @@ public struct TaskProgressTile: View {
         case .accessoryRectangular:
             VStack(alignment: .leading, spacing: CGFloat(WistileTokens.Spacing.xxs)) {
                 Text(model.title)
-                    .font(WistileTokens.Typography.headline.font)
+                    .wistileTextStyle(WistileTokens.Typography.headline)
                     .foregroundStyle(palette.primaryTextColor)
                     .lineLimit(1)
                     .truncationMode(.tail)
@@ -149,7 +159,7 @@ public struct TaskProgressTile: View {
         HStack(spacing: CGFloat(WistileTokens.Spacing.sm)) {
             TileStepIndicator(stepState: step.state, palette: palette)
             Text(step.title)
-                .font(step.state == .active ? WistileTokens.Typography.body.font.weight(.semibold) : WistileTokens.Typography.body.font)
+                .wistileTextStyle(step.state == .active ? WistileTokens.Typography.body.withWeight(.semibold) : WistileTokens.Typography.body)
                 .foregroundStyle(step.state == .pending ? palette.tertiaryTextColor : palette.secondaryTextColor)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -168,7 +178,7 @@ public struct TaskProgressTile: View {
                 .rotationEffect(.degrees(-90))
                 .wistileAccentable(renderingMode.usesWidgetAccentable)
             Text(model.percentLabel)
-                .font(WistileTokens.Typography.footnote.font.weight(.semibold))
+                .wistileTextStyle(WistileTokens.Typography.footnote.withWeight(.semibold))
                 .foregroundStyle(palette.primaryTextColor)
                 .monospacedDigit()
                 .lineLimit(1)

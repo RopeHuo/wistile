@@ -28,8 +28,22 @@ public struct WistilePalette: Sendable, Equatable {
         }
     }
 
+    /// Primary text color. Only Full Color uses the `text.primary` token;
+    /// Accented (Tinted), Clear (Liquid Glass), and Vibrant (Lock Screen)
+    /// return `Color.primary` so WidgetKit automatically adapts contrast
+    /// against dark wallpapers and the Lock Screen material instead
+    /// of a fixed light/dark token fighting the system background.
     public var primaryTextColor: Color {
-        WistileTokens.Text.primary.color
+        switch mode {
+        case .fullColor: return WistileTokens.Text.primary.color
+        case .accented, .clear, .vibrant: return Color.primary
+        }
+    }
+
+    /// Whether `primaryTextColor` is the system-adaptive `Color.primary`
+    /// (every mode except Full Color).
+    public var usesSystemPrimaryTextColor: Bool {
+        mode != .fullColor
     }
 
     public var secondaryTextColor: Color {
@@ -166,16 +180,21 @@ extension View {
         return AnyView(self)
     }
 
-    /// Progressive Clear / Liquid Glass enhancement for primary buttons on
-    /// iOS 26+; falls back to the translucent palette fill on older systems.
-    func wistileClearGlass(if apply: Bool) -> AnyView {
+    /// Clear / Liquid Glass chrome for a primary pill: a hairline stroke
+    /// over the palette's translucent fill (the caller applies the fill
+    /// as its background). This deliberately avoids the system glass
+    /// button style, which is unavailable in the iOS 18 SDK and invalid
+    /// on non-Button views (the pills render `Text`/`Link` labels), and
+    /// instead composes the same look from a translucent fill + stroke
+    /// that builds on every supported SDK.
+    func wistileClearGlass(if apply: Bool, palette: WistilePalette) -> AnyView {
         guard apply else { return AnyView(self) }
-        #if os(iOS)
-        if #available(iOS 26.0, *) {
-            return AnyView(self.buttonStyle(.glass))
-        }
-        #endif
-        return AnyView(self)
+        return AnyView(
+            self.overlay {
+                RoundedRectangle(cornerRadius: CGFloat(WistileTokens.Radius.button), style: .continuous)
+                    .strokeBorder(palette.hairlineColor, lineWidth: 1)
+            }
+        )
     }
 }
 
