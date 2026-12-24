@@ -1,0 +1,208 @@
+{
+  "$schema": "https://tr.designtokens.org/format/",
+  "meta": {
+    "name": "Wistile Design Tokens",
+    "version": "0.1.0",
+    "license": "MIT",
+    "platforms": ["ios-widgetkit", "android-glance-planned"]
+  },
+  "color": {
+    "surface": {
+      "canvas": {
+        "$type": "color",
+        "$value": { "light": "#FFFFFF", "dark": "#161618" },
+        "$description": "Primary widget card surface in Full Color mode."
+      },
+      "subtle": {
+        "$type": "color",
+        "$value": { "light": "#F4F4F6", "dark": "#232327" },
+        "$description": "Secondary surface for chips, quote blocks, ghost buttons, and numbered badges."
+      },
+      "hairline": {
+        "$type": "color",
+        "$value": { "light": "rgba(20, 20, 22, 0.08)", "dark": "rgba(255, 255, 255, 0.10)" },
+        "$description": "1pt divider or subtle container border."
+      }
+    },
+    "text": {
+      "primary": {
+        "$type": "color",
+        "$value": { "light": "#111113", "dark": "#F4F4F5" },
+        "$description": "Widget title, key metrics, and high-emphasis content."
+      },
+      "secondary": {
+        "$type": "color",
+        "$value": { "light": "#3F3F46", "dark": "#C4C4CC" },
+        "$description": "Body copy, bullet summaries, and step descriptions."
+      },
+      "tertiary": {
+        "$type": "color",
+        "$value": { "light": "#6B6B73", "dark": "#8E8E98" },
+        "$description": "Eyebrow category labels and secondary metadata."
+      },
+      "muted": {
+        "$type": "color",
+        "$value": { "light": "#8A8A93", "dark": "#6E6E78" },
+        "$description": "Footer timestamps, step counts, and stale indicators."
+      }
+    },
+    "action": {
+      "primaryBackground": {
+        "$type": "color",
+        "$value": { "light": "#18181B", "dark": "#F4F4F5" }
+      },
+      "primaryForeground": {
+        "$type": "color",
+        "$value": { "light": "#FFFFFF", "dark": "#111113" }
+      },
+      "secondaryBackground": {
+        "$type": "color",
+        "$value": { "light": "#F1F1F3", "dark": "#27272B" }
+      },
+      "secondaryForeground": {
+        "$type": "color",
+        "$value": { "light": "#27272A", "dark": "#E4E4E7" }
+      }
+    },
+    "status": {
+      "summary": {
+        "$type": "color",
+        "$value": { "light": "#FF7A1A", "dark": "#FF8C38" },
+        "$description": "Default semantic dot for AI Summary tiles."
+      },
+      "running": {
+        "$type": "color",
+        "$value": { "light": "#2563EB", "dark": "#60A5FA" },
+        "$description": "Active progress bar, current step indicator, and running status."
+      },
+      "pending": {
+        "$type": "color",
+        "$value": { "light": "#D97706", "dark": "#FBBF24" },
+        "$description": "Pending confirmation / human-in-the-loop attention indicator."
+      },
+      "success": {
+        "$type": "color",
+        "$value": { "light": "#16A34A", "dark": "#4ADE80" },
+        "$description": "Completed generation or verified result indicator."
+      },
+      "error": {
+        "$type": "color",
+        "$value": { "light": "#DC2626", "dark": "#F87171" },
+        "$description": "Failed run, blocked approval, or sync error indicator."
+      }
+    },
+    "track": {
+      "progress": {
+        "$type": "color",
+        "$value": { "light": "#ECECF0", "dark": "#2C2C32" },
+        "$description": "Unfilled track for linear progress bars."
+      }
+    }
+  },
+  "typography": {
+    "eyebrow": {
+      "$type": "typography",
+      "$value": { "size": 11, "weight": 600, "lineHeight": 14, "tracking": 0.2, "dynamicType": "caption2" }
+    },
+    "footnote": {
+      "$type": "typography",
+      "$value": { "size": 11, "weight": 400, "lineHeight": 14, "tracking": 0, "dynamicType": "caption2" }
+    },
+    "chip": {
+      "$type": "typography",
+      "$value": { "size": 11, "weight": 550, "lineHeight": 14, "tracking": 0, "dynamicType": "caption2" }
+    },
+    "body": {
+      "$type": "typography",
+      "$value": { "size": 13, "weight": 400, "lineHeight": 18.5, "tracking": 0, "dynamicType": "footnote" }
+    },
+    "headline": {
+      "$type": "typography",
+      "$value": { "size": 15, "weight": 650, "lineHeight": 20, "tracking": -0.25, "dynamicType": "subheadline" }
+    },
+    "title": {
+      "$type": "typography",
+      "$value": { "size": 17, "weight": 650, "lineHeight": 22, "tracking": -0.35, "dynamicType": "headline" }
+    },
+    "metricSmall": {
+      "$type": "typography",
+      "$value": { "size": 22, "weight": 650, "lineHeight": 26, "tracking": -0.5, "tabularNumbers": true }
+    },
+    "metricLarge": {
+      "$type": "typography",
+      "$value": { "size": 28, "weight": 700, "lineHeight": 32, "tracking": -0.7, "tabularNumbers": true }
+    }
+  },
+  "spacing": {
+    "xxs": { "$type": "dimension", "$value": 4 },
+    "xs": { "$type": "dimension", "$value": 6 },
+    "sm": { "$type": "dimension", "$value": 8 },
+    "md": { "$type": "dimension", "$value": 12 },
+    "lg": { "$type": "dimension", "$value": 16 },
+    "xl": { "$type": "dimension", "$value": 20 },
+    "widgetPadding": {
+      "small": { "$type": "dimension", "$value": 14 },
+      "mediumHorizontal": { "$type": "dimension", "$value": 18 },
+      "mediumVertical": { "$type": "dimension", "$value": 16 },
+      "largeHorizontal": { "$type": "dimension", "$value": 18 },
+      "largeVertical": { "$type": "dimension", "$value": 18 }
+    }
+  },
+  "radius": {
+    "badge": { "$type": "dimension", "$value": 6 },
+    "button": { "$type": "dimension", "$value": 10 },
+    "innerCard": { "$type": "dimension", "$value": 14 },
+    "widgetOuter": { "$type": "dimension", "$value": 24, "$description": "Reference outer radius; on iOS rely on system ContainerRelativeShape." },
+    "pill": { "$type": "dimension", "$value": 999 }
+  },
+  "component": {
+    "statusDot": { "size": 7 },
+    "indexBadge": { "size": 18 },
+    "stepIndicator": { "size": 16, "stroke": 1.5 },
+    "progressBar": { "height": 6, "lockScreenHeight": 4 },
+    "chip": { "height": 22, "paddingHorizontal": 8 },
+    "button": { "height": 32, "minTapTarget": 32 }
+  },
+  "sizeClass": {
+    "ios": {
+      "systemSmall": { "width": 158, "height": 158, "maxBullets": 0, "maxActions": 1 },
+      "systemMedium": { "width": 338, "height": 158, "maxBullets": 2, "maxActions": 2 },
+      "systemLarge": { "width": 338, "height": 354, "maxBullets": 4, "maxActions": 2 },
+      "accessoryRectangular": { "width": 172, "height": 76, "maxLines": 3 },
+      "accessoryCircular": { "width": 72, "height": 72, "maxLines": 2 }
+    },
+    "androidPlanned": {
+      "compact": { "minWidthDp": 130, "minHeightDp": 130, "mapsTo": "systemSmall" },
+      "wide": { "minWidthDp": 260, "minHeightDp": 130, "mapsTo": "systemMedium" },
+      "expanded": { "minWidthDp": 260, "minHeightDp": 260, "mapsTo": "systemLarge" }
+    }
+  },
+  "renderingMode": {
+    "fullColor": {
+      "background": "surface.canvas",
+      "usesSemanticStatusColors": true,
+      "usesSolidActionFill": true
+    },
+    "accented": {
+      "background": "systemTinted",
+      "usesSemanticStatusColors": false,
+      "accentableSlots": ["statusDot", "progressBarFill", "primaryAction", "metric"],
+      "secondaryOpacity": 0.72,
+      "trackOpacity": 0.28
+    },
+    "clear": {
+      "background": "systemLiquidGlass",
+      "usesSemanticStatusColors": false,
+      "usesInnerSolidFills": false,
+      "innerSurface": "rgba(255, 255, 255, 0.12)",
+      "border": "rgba(255, 255, 255, 0.35)",
+      "note": "Progressive enhancement via #available on iOS 26+; avoid opaque nested fills."
+    },
+    "vibrant": {
+      "background": "systemLockScreen",
+      "usesSemanticStatusColors": false,
+      "progressBarHeight": 4,
+      "note": "Monochrome Lock Screen / StandBy rendering; rely on weight, size, and opacity hierarchy."
+    }
+  }
+}
